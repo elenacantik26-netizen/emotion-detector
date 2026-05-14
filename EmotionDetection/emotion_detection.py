@@ -1,32 +1,33 @@
-import json
+"""
+Module for detecting emotions using Watson NLP API.
+"""
 import requests
 
 def emotion_detector(text_to_analyze):
+    """
+    Analyzes text and returns emotion scores along with the dominant emotion.
+    """
     url = 'https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/NlpService/EmotionPredict'
     headers = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"}
-    input_json = { "raw_document": { "text": text_to_analyze } }
-    
-    response = requests.post(url, json=input_json, headers=headers)
-    
+    input_json = {"raw_document": {"text": text_to_analyze}}
+
+    response = requests.post(url, json=input_json, headers=headers, timeout=10)
+
     if response.status_code == 200:
         result = response.json()
         emotions = result['emotionPredictions'][0]['emotion']
-        anger = emotions['anger']
-        disgust = emotions['disgust']
-        fear = emotions['fear']
-        joy = emotions['joy']
-        sadness = emotions['sadness']
         dominant_emotion = max(emotions, key=emotions.get)
         
         return {
-            'anger': anger,
-            'disgust': disgust,
-            'fear': fear,
-            'joy': joy,
-            'sadness': sadness,
+            'anger': emotions['anger'],
+            'disgust': emotions['disgust'],
+            'fear': emotions['fear'],
+            'joy': emotions['joy'],
+            'sadness': emotions['sadness'],
             'dominant_emotion': dominant_emotion
         }
-    elif response.status_code == 400:
+    
+    if response.status_code == 400:
         return {
             'anger': None,
             'disgust': None,
@@ -35,5 +36,5 @@ def emotion_detector(text_to_analyze):
             'sadness': None,
             'dominant_emotion': None
         }
-    else:
-        return f"Error: {response.status_code}"
+    
+    return {"error": f"Error: {response.status_code}"}
